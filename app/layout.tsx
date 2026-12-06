@@ -3,11 +3,13 @@ import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
 import "@mantine/core/styles.css";
 import "./globals.css";
 import { Providers } from "./providers";
+import { BrandHeader } from "@/components/brand-header";
+import { SiteFooter } from "@/components/site-footer";
+import { siteOrigin } from "./site-info";
 
 export const metadata: Metadata = {
-  title: "Citation Generator for Medical Articles | CiteEase",
-  description:
-    "Create an NLM-style citation from a DOI and review it before copying.",
+  metadataBase: new URL(siteOrigin),
+  title: "MedCite",
 };
 
 export default function RootLayout({
@@ -21,7 +23,11 @@ export default function RootLayout({
         <ColorSchemeScript defaultColorScheme="light" />
       </head>
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          <BrandHeader />
+          {children}
+          <SiteFooter />
+        </Providers>
       </body>
     </html>
   );

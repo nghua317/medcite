@@ -4,6 +4,7 @@ import { ContentPage, ToolCallout } from "@/components/content-page";
 import styles from "@/components/content-page.module.css";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guides/find-a-doi" },
   title: "How to Find a DOI for a Journal Article | CiteEase",
   description:
     "Find a journal article DOI from its publisher page, PubMed, or Crossref and use it to look up citation details.",
@@ -13,6 +14,7 @@ export default function FindDoiGuide() {
   return (
     <ContentPage
       section="guides"
+      articlePath="/guides/find-a-doi"
       title="How to find a DOI for a journal article"
       description="A DOI identifies a digital publication and can help retrieve its available citation details."
     >
@@ -39,15 +41,15 @@ export default function FindDoiGuide() {
       </ul>
       <p>
         A DOI link and a plain DOI identify the same item. Copy the complete
-        value, without surrounding quotation marks or sentence punctuation. This
-        version requires a DOI and cannot search by title or keyword.
+        value, without surrounding quotation marks or sentence punctuation. If the
+        article is indexed in PubMed, you can also paste its PMID or PubMed article URL.
       </p>
       <h2>If the lookup finds no result</h2>
       <p>
         Check for a missing character or extra punctuation and compare the DOI
         with the publisher page. A valid DOI can still lack a matching record in
-        the sources available to the tool. If it does, check the publisher page
-        and try again later.
+        the sources available to the tool. If the article is in PubMed, try its
+        PMID or PubMed article URL.
       </p>
       <p>
         Once you have a result, follow the steps in{" "}

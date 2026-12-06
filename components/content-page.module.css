@@ -36,14 +36,6 @@
   margin: 52px 0 38px;
 }
 
-.eyebrow {
-  margin: 0 0 12px;
-  color: var(--color-accent-dark);
-  font-size: 0.82rem;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
 .title {
   margin: 0;
   color: var(--color-ink);
@@ -84,13 +76,59 @@
   margin: 0 0 16px;
 }
 
-.faqItem + .faqItem {
-  margin-top: 28px;
+.faq {
+  margin-bottom: 20px;
+  border-top: 1px solid var(--color-line);
 }
 
-.faqItem h2 {
-  margin-top: 0;
-  font-size: 1.12rem;
+.faqItem {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.faqItem h3 {
+  margin: 0;
+}
+
+.faqToggle {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  padding: 12px 4px;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+
+.faqItem p {
+  margin: 0 0 14px;
+  padding: 0 4px;
+}
+
+.tableScroll {
+  overflow-x: auto;
+}
+
+.comparisonTable {
+  width: 100%;
+  min-width: 540px;
+  border-collapse: collapse;
+}
+
+.comparisonTable th,
+.comparisonTable td {
+  border-bottom: 1px solid var(--color-line);
+  padding: 9px 12px;
+  vertical-align: top;
+  text-align: left;
+}
+
+.comparisonTable th {
+  color: var(--color-ink);
 }
 
 .content ol,

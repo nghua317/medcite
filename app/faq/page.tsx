@@ -1,91 +1,45 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { ContentPage, ToolCallout } from "@/components/content-page";
-import styles from "@/components/content-page.module.css";
+import { ContentPage } from "@/components/content-page";
+import { Faq } from "@/components/faq";
+import { faqPageSchema, JsonLd } from "@/components/json-ld";
+import { pageMetadata } from "@/app/site-info";
 
-export const metadata: Metadata = {
-  title: "Citation Tool FAQ | CiteEase",
-  description:
-    "Answers about supported searches, NLM references, citation accuracy, missing details, and how your edits are handled.",
-};
+const title = "Frequently Asked Questions";
+const description = "Answers about DOI and PMID lookups, citation styles, editable details, and references saved in your browser.";
+export const metadata = pageMetadata("/faq", "Citation Tool FAQ", description);
 
-const questions = [
+const items = [
   {
-    question: "What can I search for?",
-    answer: (
-      <>
-        This version accepts a DOI or DOI link for a medical journal article.
-        See <Link href="/guides/find-a-doi">how to find a DOI</Link> or return
-        to the <Link href="/#citation-tool">citation tool</Link>.
-      </>
-    ),
+    question: "What can I look up?",
+    answer: "Enter a DOI, DOI link, PMID, or PubMed URL for an English medical journal article.",
+    link: { href: "/guides/find-a-doi", label: "Find a DOI" },
   },
   {
-    question: "Which sources can the tool format as a citation?",
-    answer: (
-      <>
-        This version accepts DOI inputs and formats medical journal articles in
-        NLM style. It does not look up books or webpages. Read{" "}
-        <Link href="/guides/how-to-cite-medical-journal-article-nlm">
-          the NLM journal citation guide
-        </Link>.
-      </>
-    ),
+    question: "Which styles are available?",
+    answer: "The generator formats AMA 11th, Vancouver, and NLM references. Follow your course or journal’s instructions.",
+    link: { href: "/guides/ama-vs-vancouver-vs-nlm", label: "Compare the styles" },
   },
   {
-    question: "Are the retrieved details verified?",
-    answer: (
-      <>
-        No. Details come from available metadata records and may be incomplete
-        or differ from the published article. Compare them with the original
-        source using{" "}
-        <Link href="/guides/check-a-generated-citation">
-          this citation checking guide
-        </Link>.
-      </>
-    ),
+    question: "How do I check a generated reference?",
+    answer: "Compare the authors, title, journal, date, and page numbers with the published article. Open Edit details to make corrections.",
+    link: { href: "/guides/check-a-generated-citation", label: "Read the citation checking guide" },
   },
-  {
-    question: "What does a missing-detail notice mean?",
-    answer:
-      "It means one or more required fields are blank. It does not mean the other fields have been checked for accuracy. Some articles use an article number or do not have traditional volume, issue, or page details.",
-  },
-  {
-    question: "Can I edit the citation details?",
-    answer:
-      "Yes. Open the result’s edit controls, make your changes, and review the citation preview before copying. The tool does not verify edits against the article.",
-  },
-  {
-    question: "Will my edits or searches be saved?",
-    answer:
-      "Edits stay on the current page and are not saved to an account or project. They disappear when you refresh or leave the page, so copy the corrected reference before closing it.",
-  },
-  {
-    question: "Does NLM follow every journal’s instructions?",
-    answer:
-      "NLM is the format used by this tool, but an instructor or journal may request additional details or formatting. Check the relevant instructions before submitting your work.",
-  },
+  { question: "What does a missing-detail notice mean?", answer: "One or more required fields are blank. Some articles have an article number in place of pages, and some records provide only a year. Check the publication before filling a field." },
+  { question: "Where are my saved references stored?", answer: "Generated references and edits to saved items are stored in this browser. Use Clear all to empty the list or export RIS or BibTeX to keep a separate copy." },
 ];
 
 export default function FaqPage() {
+  const schema = faqPageSchema(items.map(({ question, answer, link }) => ({
+    question, answer: link ? `${answer} ${link.label}.` : answer,
+  })));
   return (
-    <ContentPage
-      section="faq"
-      title="Frequently asked questions"
-      description="Answers about searching for sources and reviewing citation results."
-    >
-      {questions.map(({ question, answer }) => (
-        <section className={styles.faqItem} key={question}>
-          <h2>{question}</h2>
-          <p>{answer}</p>
-        </section>
-      ))}
-      <div className={styles.relatedLinks}>
-        <h2>More help</h2>
-        <Link href="/guides">Browse all citation guides</Link>
-        <Link href="/about">About CiteEase</Link>
-      </div>
-      <ToolCallout />
+    <ContentPage section="faq" title={title} description={description}>
+      <JsonLd entries={[schema]} />
+      <h2>Lookup and formatting</h2>
+      <Faq items={items.map(({ question, answer, link }) => ({
+        question, answer: link ? <>{answer} <Link href={link.href}>{link.label}</Link>.</> : answer,
+      }))} />
+      <p><Link href="/guides">Browse all citation guides</Link> or <Link href="/#citation-tool">open the citation tool</Link>.</p>
     </ContentPage>
   );
 }

@@ -16,18 +16,16 @@ export async function POST(request: Request) {
     body = JSON.parse(rawBody);
   } catch {
     return Response.json(
-      { ok: false, error: { code: "INVALID_REQUEST", message: "Send a JSON body containing a DOI." } },
+      { ok: false, error: { code: "INVALID_REQUEST", message: "Send a JSON body containing a DOI or PMID query." } },
       { status: 400 },
     );
   }
 
-  const doi =
-    typeof body === "object" && body !== null && "doi" in body
-      ? (body as { doi?: unknown }).doi
-      : undefined;
+  const input = typeof body === "object" && body !== null ? body as { query?: unknown; doi?: unknown } : {};
+  const hasQuery = "query" in input;
 
   try {
-    const result = await lookupCitation(doi);
+    const result = await lookupCitation(hasQuery ? input.query : input.doi, !hasQuery);
     return Response.json(result);
   } catch (error) {
     if (error instanceof CitationLookupError) {

@@ -1,5 +1,6 @@
 import { normalizeDoi } from "./doi";
-import { findInCrossref, findInPubMed } from "./providers";
+import { findInCrossref, findInPubMed, findInPubMedByPmid } from "./providers";
+import { parsePmid } from "./pmid";
 import { formatNlmCitation, getMissingCitationFields } from "../format-nlm";
 import {
   CitationLookupError,
@@ -42,8 +43,50 @@ function fillMissingFields(
   };
 }
 
-export async function lookupCitation(input: unknown): Promise<CitationLookupSuccess> {
-  const doi = normalizeDoi(input);
+function success(metadata: ArticleMetadata): CitationLookupSuccess {
+  return {
+    ok: true,
+    doi: metadata.doi,
+    metadata,
+    missingFields: getMissingCitationFields(metadata),
+    citation: formatNlmCitation(metadata),
+    formattingStatus: "ready",
+  };
+}
+
+function unsupportedArticle() {
+  return new CitationLookupError(
+    "UNSUPPORTED_TYPE",
+    "This tool supports English-language journal articles. Check the article type and language.",
+    422,
+  );
+}
+
+async function lookupPmid(pmid: string): Promise<CitationLookupSuccess> {
+  let result: MetadataProviderResult | null;
+  try {
+    result = await findInPubMedByPmid(pmid);
+  } catch {
+    throw new CitationLookupError("UPSTREAM_FAILURE", "We couldn’t complete the PubMed lookup. Please try again in a moment.", 502);
+  }
+  if (!result) {
+    throw new CitationLookupError("NOT_FOUND", "We couldn’t find this PMID in PubMed. Check the number and try again.", 404);
+  }
+  if (!result.isJournalArticle) throw unsupportedArticle();
+  return success({ ...result.metadata, source: "pubmed" });
+}
+
+export async function lookupCitation(input: unknown, doiOnly = false): Promise<CitationLookupSuccess> {
+  const pmid = doiOnly ? null : parsePmid(input);
+  if (pmid) return lookupPmid(pmid);
+
+  let doi: string;
+  try {
+    doi = normalizeDoi(input);
+  } catch (error) {
+    if (doiOnly || !(error instanceof CitationLookupError)) throw error;
+    throw new CitationLookupError("INVALID_DOI", "Enter a valid DOI, DOI link, PMID, or PubMed link.", 400);
+  }
   let pubmedResult: MetadataProviderResult | null = null;
   let pubmedFailed = false;
 
@@ -86,18 +129,10 @@ export async function lookupCitation(input: unknown): Promise<CitationLookupSucc
   }
 
   if (pubmedResult && !pubmedResult.isJournalArticle) {
-    throw new CitationLookupError(
-      "UNSUPPORTED_TYPE",
-      "This DOI doesn’t appear to be a journal article. This version supports journal articles only.",
-      422,
-    );
+    throw unsupportedArticle();
   }
   if (!pubmedResult && crossrefResult && !crossrefResult.isJournalArticle) {
-    throw new CitationLookupError(
-      "UNSUPPORTED_TYPE",
-      "This DOI doesn’t appear to be a journal article. This version supports journal articles only.",
-      422,
-    );
+    throw unsupportedArticle();
   }
 
   if (pubmedResult && crossrefResult && !crossrefResult.isJournalArticle) {
@@ -113,13 +148,5 @@ export async function lookupCitation(input: unknown): Promise<CitationLookupSucc
       ? "pubmed"
       : "crossref";
 
-  const completeMetadata = { ...metadata, source };
-  return {
-    ok: true,
-    doi,
-    metadata: completeMetadata,
-    missingFields: getMissingCitationFields(completeMetadata),
-    citation: formatNlmCitation(completeMetadata),
-    formattingStatus: "ready",
-  };
+  return success({ ...metadata, source });
 }

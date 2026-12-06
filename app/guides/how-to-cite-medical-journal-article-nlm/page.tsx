@@ -4,15 +4,17 @@ import { ContentPage, ToolCallout } from "@/components/content-page";
 import styles from "@/components/content-page.module.css";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guides/how-to-cite-medical-journal-article-nlm" },
   title: "How to Cite a Medical Journal Article in NLM Style | CiteEase",
   description:
-    "Learn how to create and review an NLM-style reference for a medical journal article using its DOI.",
+    "Learn how to create and review an NLM-style reference for a medical journal article using its DOI or PMID.",
 };
 
 export default function NlmJournalCitationGuide() {
   return (
     <ContentPage
       section="guides"
+      articlePath="/guides/how-to-cite-medical-journal-article-nlm"
       title="How to cite a medical journal article in NLM style"
       description="Use the article record as a starting point, then compare the reference with the published paper before using it."
     >
@@ -27,11 +29,12 @@ export default function NlmJournalCitationGuide() {
       <h2>Steps to create and review a reference</h2>
       <ol>
         <li>
-          Find the article’s DOI on its publisher page or in a bibliographic
-          record. See our guide to <Link href="/guides/find-a-doi">finding a DOI</Link>.
+          Find the article’s DOI on its publisher page, or open its PubMed record.
+          See our guide to <Link href="/guides/find-a-doi">finding a DOI</Link>.
         </li>
         <li>
-          Enter the DOI or DOI link in the <Link href="/#citation-tool">citation tool</Link>.
+          Enter the DOI, DOI link, PMID or PubMed article URL in the{" "}
+          <Link href="/#citation-tool">citation tool</Link> and select NLM.
           The lookup uses available records; it does not independently verify
           every field against the article.
         </li>
@@ -42,15 +45,14 @@ export default function NlmJournalCitationGuide() {
         </li>
         <li>
           Edit any incorrect details in the result, then copy the reference.
-          Changes stay on the current page and are not saved after you leave or
-          refresh it.
+          Complete references and their edits are saved in this browser. Use Clear all
+          in Saved references to empty the list.
         </li>
       </ol>
       <h2>Use the right source type</h2>
       <p>
-        This version accepts DOIs for medical journal articles and formats
-        those articles in NLM style. It does not look up books or webpages. Do
-        not use a journal-article reference for a different source type.
+        The tool supports English-language medical journal articles. Use the relevant
+        chapter of Citing Medicine for books, webpages, or other source types.
       </p>
       <p>
         For examples and detailed rules, consult the relevant chapter of NLM’s{" "}

@@ -33,11 +33,13 @@
 
 .navigation {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 28px;
 }
 
-.navigation a {
+.navigation a,
+.toolsButton {
   color: var(--color-ink);
   font-size: 0.95rem;
   font-weight: 650;
@@ -45,23 +47,133 @@
 }
 
 .navigation a:hover,
-.navigation a:focus-visible {
+.navigation a:focus-visible,
+.toolsButton:hover,
+.toolsButton:focus-visible {
   color: var(--color-accent-dark);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
+.dropdown {
+  position: relative;
+}
+
+.toolsButton {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.toolLinks {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 4px);
+  right: 0;
+  left: auto;
+  width: 264px;
+  max-width: calc(100vw - 24px);
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 8px 24px rgb(20 30 50 / 12%);
+}
+
+.toolLinks a {
+  display: block;
+  padding: 10px;
+  border-radius: 6px;
+}
+
+.footer {
+  border-top: 1px solid var(--color-line);
+  background: white;
+  padding: 32px max(24px, calc((100vw - var(--content-width)) / 2)) 22px;
+}
+
+.footerGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.footer h2 {
+  margin: 0 0 8px;
+  color: var(--color-ink);
+  font-size: 0.95rem;
+}
+
+.footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer li + li {
+  margin-top: 6px;
+}
+
+.footer a,
+.footerBrand {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  text-underline-offset: 4px;
+}
+
+.footer a:hover {
+  color: var(--color-accent-dark);
+}
+
+.footerBrand {
+  margin: 24px 0 0;
+}
+
 @media (max-width: 640px) {
   .header {
-    min-height: 64px;
-    padding: 0 16px;
+    min-height: auto;
+    padding: 14px 16px;
+    align-items: flex-start;
+    gap: 10px;
+    flex-direction: column;
   }
 
   .navigation {
-    gap: 8px;
+    position: relative;
+    gap: 6px 18px;
   }
 
-  .navigation a {
-    font-size: 0.78rem;
+  .dropdown {
+    position: static;
+  }
+
+  .navigation > a,
+  .toolsButton {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.85rem;
+    padding: 4px 0;
+  }
+
+  .toolLinks {
+    right: auto;
+    left: 0;
+    max-width: calc(100vw - 32px);
+  }
+
+  .toolLinks a {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .footerGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

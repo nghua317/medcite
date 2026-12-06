@@ -12,15 +12,17 @@
 
 .form {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 14px;
 }
 
 .form > div {
   flex: 1;
+  min-width: 0;
 }
 
 .label {
+  display: block;
   margin-bottom: 8px;
   color: var(--color-ink);
   font-size: 0.9rem;
@@ -50,7 +52,14 @@
 
 .submitButton {
   min-height: 54px;
+  min-width: 12rem;
   flex: 0 0 auto;
+}
+
+.submitButton[aria-busy="true"]:disabled {
+  background: var(--color-accent-dark);
+  color: #fff;
+  opacity: 1;
 }
 
 .helperText {
@@ -66,10 +75,6 @@
   margin-top: 22px;
 }
 
-.feedback {
-  margin-top: 18px;
-}
-
 .sourceNote {
   margin: -4px 4px 0;
   color: var(--color-muted);
@@ -77,7 +82,8 @@
   line-height: 1.5;
 }
 
-.resultCard {
+.resultCard,
+.savedCard {
   border-color: var(--color-line);
   background: white;
   padding: 24px;
@@ -88,15 +94,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-}
-
-.resultEyebrow {
-  margin: 0 0 6px;
-  color: var(--color-accent-dark);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .resultTitle {
@@ -135,13 +132,91 @@
 }
 
 .editButton {
-  margin-top: 14px;
   --button-color: var(--color-accent-dark);
   color: var(--color-accent-dark) !important;
 }
 
 .editButton:hover {
   background: #fffaf7;
+}
+
+.pills,
+.samples,
+.actions,
+.resultControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pills {
+  margin-bottom: 18px;
+}
+
+.pill {
+  border: 1px solid var(--color-line);
+  background: #f7f8fb;
+  color: var(--color-ink);
+}
+
+.pill:hover {
+  background: #edeff5;
+}
+
+.pill[aria-pressed="true"] {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: white;
+}
+
+.samples,
+.inText,
+.copyFeedback {
+  margin-top: 14px;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.inText strong {
+  margin-right: 6px;
+}
+
+.resultControls {
+  margin-top: 12px;
+  gap: 14px;
+}
+
+.savedCard {
+  margin-top: 22px;
+}
+
+.savedCard > .actions {
+  margin-top: 14px;
+}
+
+.savedList {
+  margin-bottom: 0;
+  padding-left: 24px;
+}
+
+.savedList li {
+  padding: 10px 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.savedItem {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px 12px;
+  overflow-wrap: anywhere;
+}
+
+.savedItem span {
+  flex: 1 1 300px;
+  min-width: 0;
 }
 
 @media (max-width: 640px) {
@@ -166,7 +241,7 @@
     padding: 18px;
   }
 
-  .candidatePanel {
+  .savedCard {
     padding: 18px;
   }
 

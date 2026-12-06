@@ -4,6 +4,7 @@ import { ContentPage, ToolCallout } from "@/components/content-page";
 import styles from "@/components/content-page.module.css";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/guides/check-a-generated-citation" },
   title: "How to Check a Generated Medical Citation | CiteEase",
   description:
     "Check author names, title, journal, year, and publication details against the original medical article before using a citation.",
@@ -13,6 +14,7 @@ export default function CheckCitationGuide() {
   return (
     <ContentPage
       section="guides"
+      articlePath="/guides/check-a-generated-citation"
       title="How to check a generated medical citation"
       description="Generated references save formatting time, but you should compare their details with the original article."
     >
@@ -44,10 +46,10 @@ export default function CheckCitationGuide() {
         with the publication rather than filling fields by guesswork.
       </p>
       <p>
-        If you find an error, edit the details before copying. The current tool
-        keeps edits on the page only, so copy the corrected reference before
-        leaving or refreshing. See the <Link href="/faq">FAQ</Link> for more
-        about edits and data sources.
+        If you find an error, edit the details before copying. Complete references
+        and their edits are saved in this browser. Use Clear all in Saved references
+        to empty the list. See the <Link href="/faq">FAQ</Link> for more about edits
+        and data sources.
       </p>
       <div className={styles.relatedLinks}>
         <h2>Related</h2>

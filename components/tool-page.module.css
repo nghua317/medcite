@@ -1,0 +1,110 @@
+.main {
+  width: min(var(--content-width), calc(100% - 48px));
+  margin: 0 auto;
+  padding-bottom: 76px;
+}
+
+.hero {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 42px 12px 28px;
+  text-align: center;
+}
+
+.hero h1 {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: clamp(2.2rem, 5.5vw, 4.1rem);
+  font-weight: 750;
+  letter-spacing: -0.05em;
+  line-height: 1.08;
+}
+
+.hero p {
+  max-width: 650px;
+  margin: 14px auto 0;
+  color: var(--color-muted);
+  font-size: clamp(1rem, 2vw, 1.15rem);
+  line-height: 1.6;
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding-top: 20px;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.breadcrumbs a::after {
+  display: inline-block;
+  margin-left: 12px;
+  content: "/";
+  color: var(--color-muted);
+}
+
+.content {
+  max-width: 850px;
+  margin: 48px auto 0;
+  color: var(--color-muted);
+  line-height: 1.65;
+}
+
+.content section + section {
+  margin-top: 36px;
+}
+
+.content h2 {
+  margin: 0 0 14px;
+  color: var(--color-ink);
+  font-size: 1.4rem;
+}
+
+.examples {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 22px;
+  overflow-wrap: anywhere;
+}
+
+.examples p {
+  margin: 0;
+}
+
+.examples a {
+  font-size: 0.875rem;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.hero .links {
+  justify-content: center;
+}
+
+.main a {
+  color: var(--color-accent-dark);
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .main {
+    width: calc(100% - 32px);
+    padding-bottom: 48px;
+  }
+
+  .hero {
+    padding: 32px 0 22px;
+  }
+
+  .content {
+    margin-top: 32px;
+  }
+}

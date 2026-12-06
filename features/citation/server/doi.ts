@@ -39,7 +39,7 @@ export function normalizeDoi(input: unknown): string {
     }
   }
 
-  value = value.replace(/[.,;\s]+$/, "").toLowerCase();
+  value = value.replace(/[.,;\s]+$/, "");
   if (value.length > 500 || !DOI_PATTERN.test(value)) {
     throw new CitationLookupError(
       "INVALID_DOI",

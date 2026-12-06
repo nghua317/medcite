@@ -11,7 +11,7 @@ async function getJson(url: URL): Promise<unknown> {
     signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
   });
 
-  if (response.status === 404) return null;
+  if (response.status === 404) return undefined;
   if (!response.ok) {
     throw new Error(`Metadata provider returned HTTP ${response.status}`);
   }
@@ -20,7 +20,7 @@ async function getJson(url: URL): Promise<unknown> {
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return typeof value === "object" && value !== null
+  return typeof value === "object" && value !== null && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : null;
 }
@@ -59,37 +59,46 @@ export async function findInPubMed(doi: string): Promise<MetadataProviderResult 
   const ids = asStringList(searchResult?.idlist);
   if (ids.length === 0) return null;
 
+  return getPubMedSummary(ids, doi);
+}
+
+export async function findInPubMedByPmid(pmid: string) {
+  return getPubMedSummary([pmid]);
+}
+
+function articleDoi(summary: Record<string, unknown>) {
+  const ids = Array.isArray(summary.articleids) ? summary.articleids : [];
+  return asString(ids.map(asRecord).find((item) => asString(item?.idtype).toLowerCase() === "doi")?.value);
+}
+
+async function getPubMedSummary(ids: string[], doi?: string): Promise<MetadataProviderResult | null> {
   const summaryUrl = new URL(`${NCBI_BASE_URL}/esummary.fcgi`);
   summaryUrl.searchParams.set("db", "pubmed");
   summaryUrl.searchParams.set("id", ids.join(","));
   summaryUrl.searchParams.set("retmode", "json");
 
-  const summaryPayload = asRecord(await getJson(summaryUrl));
+  const payload = await getJson(summaryUrl);
+  if (payload === undefined) return null;
+  const summaryPayload = asRecord(payload);
   const summaryRoot = asRecord(summaryPayload?.result);
+  if (!summaryRoot || (summaryPayload && "error" in summaryPayload)) {
+    throw new Error("PubMed returned an invalid summary response");
+  }
   const summaries = ids
-    .map((id) => asRecord(summaryRoot?.[id]))
-    .filter((summary): summary is Record<string, unknown> => summary !== null);
-
-  const selected = summaries.find((summary) => {
-    const identifiers = Array.isArray(summary.articleids)
-      ? summary.articleids
-      : [];
-    return identifiers.some((entry) => {
-      const item = asRecord(entry);
-      return (
-        asString(item?.idtype).toLowerCase() === "doi" &&
-        asString(item?.value).toLowerCase() === doi
-      );
+    .flatMap((id) => {
+      const summary = asRecord(summaryRoot[id]);
+      return summary && !summary.error ? [{ id, summary }] : [];
     });
-  });
 
-  // If the provider did not return an identifier list in its summary, only
-  // accept a single exact DOI search result; otherwise avoid a fuzzy match.
-  const summary = selected ?? (ids.length === 1 ? summaries[0] : undefined);
-  if (!summary) return null;
+  const selected = doi
+    ? summaries.find(({ summary }) => articleDoi(summary).toLowerCase() === doi.toLowerCase()) ??
+      (ids.length === 1 && summaries[0] && !articleDoi(summaries[0].summary) ? summaries[0] : undefined)
+    : summaries[0];
+  if (!selected) return null;
+  const { id, summary } = selected;
 
   const journal = asString(summary.fulljournalname) || asString(summary.source);
-  const journalAbbreviation = asString(summary.source) || journal;
+  const journalAbbreviation = asString(summary.source);
   const publicationTypes = asStringList(summary.pubtype);
   const languageValues = asStringList(summary.lang);
   const language = languageValues[0] ?? "";
@@ -101,14 +110,14 @@ export async function findInPubMed(doi: string): Promise<MetadataProviderResult 
     : [];
 
   const metadata = {
-    doi,
+    doi: articleDoi(summary) || doi || "",
     title,
     authors,
     journal,
     year: extractYear(asString(summary.pubdate)),
     publicationDate: asString(summary.pubdate),
     electronicPublicationDate: asString(summary.epubdate),
-    pubmedId: asString(summary.uid) || ids[summaries.indexOf(summary)] || "",
+    pubmedId: id,
     journalAbbreviation,
     volume: asString(summary.volume),
     issue: asString(summary.issue),
@@ -125,9 +134,8 @@ export async function findInPubMed(doi: string): Promise<MetadataProviderResult 
   return {
     metadata,
     isJournalArticle:
-      Boolean(journal) &&
       (!normalizedLanguage || ["en", "eng", "english"].includes(normalizedLanguage)) &&
-      (!hasPublicationTypes || isJournalArticleType),
+      (hasPublicationTypes ? isJournalArticleType : Boolean(journal)),
   };
 }
 
@@ -139,7 +147,8 @@ export async function findInCrossref(
   const url = new URL(`${CROSSREF_BASE_URL}/${encodeURIComponent(doi)}`);
   const payload = asRecord(await getJson(url));
   const message = asRecord(payload?.message);
-  if (!message || asString(message.DOI).toLowerCase() !== doi) return null;
+  const canonicalDoi = asString(message?.DOI);
+  if (!message || canonicalDoi.toLowerCase() !== doi.toLowerCase()) return null;
 
   const titles = Array.isArray(message.title) ? message.title : [];
   const journals = Array.isArray(message["container-title"])
@@ -176,13 +185,13 @@ export async function findInCrossref(
       typeof dateDay === "number" ? String(dateDay) : "",
     ].filter(Boolean).join(" ");
   };
-  const page = asString(message.page);
+  const pages = asString(message.page) || asString(message["article-number"]);
   const articleType = asString(message.type);
   const language = asString(message.language);
 
   return {
     metadata: {
-      doi,
+      doi: canonicalDoi,
       title: asString(titles[0]),
       authors,
       journal: asString(journals[0]),
@@ -197,7 +206,7 @@ export async function findInCrossref(
       pubmedId: "",
       volume: asString(message.volume),
       issue: asString(message.issue),
-      pages: page,
+      pages,
       language: language || undefined,
       publicationTypes: articleType ? [articleType] : [],
     },

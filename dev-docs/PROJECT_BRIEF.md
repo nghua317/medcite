@@ -1,5 +1,13 @@
 # MedCite 项目立项文档
 
+## 2026-12-07 范围更新
+
+- 英文医学期刊文章支持 DOI、DOI 链接、PMID 和 PubMed 文章链接。PMID 直接查询 PubMed，DOI 流程仍可从 Crossref 补充信息。
+- 引用提供 AMA 11th、Vancouver 和 NLM 三种格式，包含参考文献与文内引用，可编辑论文资料后复制。
+- 完整引用可保存在当前浏览器中，支持逐条移除、清空、复制列表和导出 RIS 或 BibTeX。
+- 首页 `/` 是 NLM Citation Generator，旧地址 `/nlm-citation-generator` 永久跳转到首页。AMA 11th、Vancouver 和 PubMed 工具可从页头的 Tools 下拉菜单进入，只有 PubMed 工具提供格式切换。
+- 网站提供引用指南和站点信息页。PubMed 工具优先提示 PMID 或 PubMed 文章链接，同时支持 DOI。以下立项记录描述最初的 DOI + NLM 版本。
+
 更新时间：2026-10-27
 版本：1.0
 项目阶段：DOI-only 医学期刊 NLM 引用和内容页面已部署

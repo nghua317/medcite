@@ -1,139 +1,113 @@
-import { Alert, Button, Paper, Textarea, TextInput } from "@mantine/core";
+import { Alert, Button, Checkbox, Paper, Textarea, TextInput } from "@mantine/core";
+import { citationStyles, getMissingCitationFields, type CitationStyle, type FormattedCitation } from "./format-citation";
 import type { ArticleMetadata } from "./server/types";
 import styles from "./citation.module.css";
 
 type CitationResultPreviewProps = {
   metadata: ArticleMetadata;
-  citation: string;
-  missingFields: string[];
+  citation: FormattedCitation;
+  inText: FormattedCitation;
+  style: CitationStyle;
   isEditing: boolean;
-  copied: boolean;
-  onCopy: () => void;
+  showAllAuthors: boolean;
+  onToggleAuthors: (checked: boolean) => void;
+  onCopyReference: () => void;
+  onCopyInText: () => void;
   onToggleEdit: () => void;
-  onUpdate: <K extends keyof ArticleMetadata>(
-    key: K,
-    value: ArticleMetadata[K],
-  ) => void;
+  onUpdate: (changes: Partial<ArticleMetadata>) => void;
 };
 
+const detailFields = [
+  ["electronicPublicationDate", "Epub date", "2020 Dec 10"],
+  ["volume", "Volume"],
+  ["issue", "Issue"],
+  ["pages", "Pages or article number"],
+  ["doi", "DOI"],
+  ["pubmedId", "PMID"],
+] as const;
+
 export function CitationResultPreview({
-  metadata,
-  citation,
-  missingFields,
-  isEditing,
-  copied,
-  onCopy,
-  onToggleEdit,
-  onUpdate,
+  metadata, citation, inText, style, isEditing, showAllAuthors,
+  onToggleAuthors, onCopyReference, onCopyInText, onToggleEdit, onUpdate,
 }: CitationResultPreviewProps) {
+  const missingFields = getMissingCitationFields(metadata);
+  const authorCount = metadata.authors.filter((author) => author.trim()).length;
+  const showAuthorToggle = style === "nlm" && authorCount > 6;
+
   return (
     <Paper className={styles.resultCard} radius="lg" withBorder>
       <div className={styles.resultHeader}>
-        <div>
-          <p className={styles.resultEyebrow}>NLM reference</p>
-          <h2 className={styles.resultTitle}>Your NLM reference</h2>
+        <h2 className={styles.resultTitle}>Your {citationStyles[style]} reference</h2>
+        <div className={styles.actions}>
+          <Button className={styles.primaryButton} disabled={!citation.text} onClick={onCopyReference}>Copy reference</Button>
+          <Button variant="default" disabled={!citation.text} onClick={onCopyInText}>Copy in-text</Button>
         </div>
-        <Button className={styles.primaryButton} disabled={!citation} onClick={onCopy}>
-          {copied ? "Copied" : "Copy reference"}
-        </Button>
       </div>
 
-      {citation ? (
-        <div className={styles.citationText} aria-live="polite">
-          {citation}
-        </div>
+      {citation.text ? (
+        <>
+          <div className={styles.citationText} aria-live="polite" dangerouslySetInnerHTML={{ __html: citation.html }} />
+          <p className={styles.inText}>
+            <strong>In-text example</strong>{" "}
+            {style === "ama" ? "…in the phase 3 trial." : "…in the phase 3 trial "}
+            <span dangerouslySetInnerHTML={{ __html: inText.html }} />
+            {style !== "ama" && "."}
+          </p>
+        </>
       ) : (
-        <Alert
-          className={styles.citationText}
-          color="yellow"
-          title="Complete the required details"
-          variant="light"
-        >
-          Add the missing author, title, journal, or year to preview a reference.
+        <Alert className={styles.citationText} color="yellow" title="Complete the required details" variant="light">
+          In Edit details, add the missing fields to generate a reference: {missingFields.join(", ")}.
         </Alert>
       )}
 
-      <Button className={styles.editButton} onClick={onToggleEdit} variant="subtle">
-        {isEditing ? "Done editing" : "Edit details"}
-      </Button>
+      <div className={styles.resultControls}>
+        <Button className={styles.editButton} aria-expanded={isEditing} aria-controls="citation-details"
+          onClick={onToggleEdit} variant="subtle">
+          {isEditing ? "Done editing" : "Edit details"}
+        </Button>
+        {showAuthorToggle && (
+          <Checkbox checked={showAllAuthors} onChange={(event) => onToggleAuthors(event.currentTarget.checked)}
+            label="Show all authors" size="sm" />
+        )}
+      </div>
 
-      {isEditing && (
-        <div className={styles.editor}>
-          <Alert color="blue" variant="light">
-            Please compare your changes with the article. We can’t verify edited details, and they won’t be saved after you refresh.
-          </Alert>
-          <Textarea
-            label="Authors (one per line)"
-            value={metadata.authors.join("\n")}
-            onChange={(event) =>
-              onUpdate(
-                "authors",
-                event.currentTarget.value.split("\n").filter((name) => name.trim()),
-              )
-            }
-            autosize
-            minRows={2}
-          />
-          <TextInput
-            label="Article title"
-            value={metadata.title}
-            onChange={(event) => onUpdate("title", event.currentTarget.value)}
-          />
-          <TextInput
-            label="Journal name"
-            value={metadata.journal}
-            onChange={(event) => onUpdate("journal", event.currentTarget.value)}
-          />
-          <TextInput
-            label="Journal abbreviation used in NLM references"
-            value={metadata.journalAbbreviation}
-            onChange={(event) =>
-              onUpdate("journalAbbreviation", event.currentTarget.value)
-            }
-          />
-          <div className={styles.editGrid}>
-            <TextInput
-              label="Year"
-              value={metadata.year}
-              onChange={(event) => {
-                const year = event.currentTarget.value;
-                onUpdate("year", year);
-                onUpdate(
-                  "publicationDate",
-                  metadata.publicationDate.startsWith(metadata.year)
-                    ? metadata.publicationDate.replace(metadata.year, year)
-                    : year,
-                );
-              }}
-            />
-            <TextInput
-              label="Volume"
-              value={metadata.volume}
-              onChange={(event) => onUpdate("volume", event.currentTarget.value)}
-            />
-            <TextInput
-              label="Issue"
-              value={metadata.issue}
-              onChange={(event) => onUpdate("issue", event.currentTarget.value)}
-            />
-            <TextInput
-              label="Pages or article number"
-              value={metadata.pages}
-              onChange={(event) => onUpdate("pages", event.currentTarget.value)}
-            />
-            <TextInput
-              label="DOI"
-              value={metadata.doi}
-              onChange={(event) => onUpdate("doi", event.currentTarget.value)}
-            />
+      <div id="citation-details" hidden={!isEditing}>
+        {isEditing && (
+          <div className={styles.editor}>
+            <p className={styles.editorHint}>Compare these details with the published article before using the reference.</p>
+            <Textarea label="Authors (one per line)" value={metadata.authors.join("\n")}
+              onChange={(event) => onUpdate({ authors: event.currentTarget.value.split("\n") })}
+              autosize minRows={2} />
+            <TextInput label="Article title" value={metadata.title}
+              onChange={(event) => onUpdate({ title: event.currentTarget.value })} />
+            <TextInput label="Journal name" value={metadata.journal}
+              onChange={(event) => onUpdate({ journal: event.currentTarget.value })} />
+            <TextInput label="Journal abbreviation" value={metadata.journalAbbreviation}
+              description="Used in formatted references when present."
+              onChange={(event) => onUpdate({ journalAbbreviation: event.currentTarget.value })} />
+            <div className={styles.editGrid}>
+              <TextInput label="Year" value={metadata.year}
+                onChange={(event) => {
+                  const year = event.currentTarget.value;
+                  const publicationDate = /^\d{4}$/.test(year)
+                    ? metadata.publicationDate.replace(/^\d{4}(?=\s|$)/, year)
+                    : metadata.publicationDate;
+                  onUpdate({ year, publicationDate });
+                }} />
+              <TextInput label="Publication date" value={metadata.publicationDate} placeholder="2020 Dec 31"
+                onChange={(event) => {
+                  const publicationDate = event.currentTarget.value;
+                  const year = publicationDate.trim().match(/^\d{4}(?=\s|$)/)?.[0];
+                  onUpdate(year ? { publicationDate, year } : { publicationDate });
+                }} />
+              {detailFields.map(([key, label, placeholder]) => (
+                <TextInput key={key} label={label} placeholder={placeholder} value={metadata[key]}
+                  onChange={(event) => onUpdate({ [key]: event.currentTarget.value })} />
+              ))}
+            </div>
           </div>
-          {missingFields.length > 0 && (
-            <p className={styles.editorHint}>
-              Still needed: {missingFields.join(", ")}.
-            </p>
-          )}
-        </div>
-      )}
+        )}
+      </div>
     </Paper>
   );
 }
